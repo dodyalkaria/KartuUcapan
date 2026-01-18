@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <style>
+        /* --- 1. RESET & LAYOUT DASAR --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1e272e;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- 2. LAYAR SAMBUTAN (WELCOME SCREEN) --- */
+        #welcome-screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: transform 0.8s ease-in-out, opacity 0.8s;
+            text-align: center;
+        }
+
+        #welcome-screen h1 {
+            color: #fff;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            padding: 0 20px;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        .btn-buka {
+            background: #fff;
+            color: #fa8231;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .btn-buka:hover {
+            transform: scale(1.1);
+        }
+
+        /* --- 3. KARTU UTAMA (MAIN CARD) --- */
+        #card-container {
+            position: relative;
+            width: 320px;
+            height: 500px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: scale(0.8) translateY(50px);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Bagian Atas: Gambar Gunung (Dari Link Dropbox Anda) */
+        .card-header {
+            width: 100%;
+            height: 35%;
+            /* Link background diubah ke raw=1 agar tampil */
+            background-image: url('https://www.dropbox.com/scl/fi/8lpb238z11w1t51tqs84k/Cuplikan-layar-2026-01-18-190711.png?rlkey=h6p76smtdu11sixzmytdhga9p&st=mg68o154&raw=1');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        /* Overlay gelap sedikit agar foto profil lebih kontras */
+        .header-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.1); 
+        }
+
+        /* Bagian Foto Profil (Dari Link Dropbox Anda) */
+        .profile-box {
+            width: 120px;
+            height: 120px;
+            position: absolute;
+            left: 50%;
+            top: 40%; 
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .profile-box img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover; /* Agar foto tidak gepeng */
+            object-position: top center; /* Fokus ke wajah jika foto portrait */
+        }
+
+        /* Bagian Teks (Body) */
+        .card-body {
+            width: 100%;
+            height: 60%; 
+            background: #fff;
+            text-align: center;
+            padding-top: 70px; /* Jarak aman agar tidak nabrak foto */
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card-body h2 {
+            font-size: 1.6rem;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        .card-body p {
+            font-size: 0.95rem;
+            color: #636e72;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .quote {
+            font-style: italic;
+            color: #e17055;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        /* --- 4. ANIMASI --- */
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hidden {
+            transform: translateY(-100vh);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .show {
+            opacity: 1 !important;
+            transform: scale(1) translateY(0) !important;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f00;
+            animation: fall linear forwards;
+            top: -10px;
+            z-index: 50;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.dropbox.com/scl/fi/yfj8tv3tf6dpfsgt1zp4y/cut_20251208_234726.wav?rlkey=a40l1pukmyk2xhv65hqdqnlvh&st=7n4xjihp&raw=1" type="audio/wav">
+        Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <div id="welcome-screen">
+        <h1>Ada Pesan Spesial Untukmu 🎵</h1>
+        <p style="color: white; margin-bottom: 20px;">Klik tombol di bawah ini</p>
+        <button class="btn-buka" onclick="openCard()">Buka Kartu ✨</button>
+    </div>
+
+    <div id="card-container">
+        <div class="card-header">
+            <div class="header-overlay"></div>
+        </div>
+        
+        <div class="profile-box">
+            <img src="https://www.dropbox.com/scl/fi/xnbqjcf55aab9281ih2fo/Cuplikan-layar-2026-01-18-190448.png?rlkey=nqst908cygliegqu3gu8lizar&st=8prrymkq&raw=1" alt="Foto Profil">
+        </div>
+
+        <div class="card-body">
+            <h2>Selamat Ulang Tahun!</h2>
+            <p>
+                Semoga di usia 19 ini, langkahmu setinggi gunung yang kamu daki ya walaupun gunung merapi purba tapi itu udah okelah dengan dirimu yg cebol itu, next SLAMET TEKTOK YA.
+            </p>
+            <p class="quote">
+                "Tetaplah melangkah, tetaplah bercahaya, dan jadilah inspirasi orang lain, kalau aku gak usah hahaha."
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function openCard() {
+            // 1. Putar Lagu
+            var audio = document.getElementById("bg-music");
+            audio.volume = 0.7; // Volume 70%
+            
+            // Browser kadang memblokir audio jika tidak ada interaksi, 
+            // tapi karena ini dipanggil lewat tombol (onclick), harusnya aman.
+            audio.play().catch(function(error) {
+                console.log("Audio play failed: " + error);
+            });
+
+            // 2. Animasi Layar
+            const welcomeScreen = document.getElementById('welcome-screen');
+            welcomeScreen.classList.add('hidden');
+
+            // 3. Tampilkan kartu
+            setTimeout(() => {
+                const card = document.getElementById('card-container');
+                card.classList.add('show');
+                startConfetti();
+            }, 500);
+        }
+
+        function startConfetti() {
+            const colors = ['#ff7675', '#74b9ff', '#55efc4', '#ffeaa7', '#a29bfe'];
+            
+            for(let i=0; i<60; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti');
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                conf.style.width = (Math.random() * 8 + 5) + 'px';
+                conf.style.height = conf.style.width;
+
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
